@@ -31,6 +31,7 @@ model User {
   email     String   @unique
   name      String?
   image     String?
+  password  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -40,19 +41,23 @@ model User {
 }
 
 model Envelope {
-  id           String        @id @default(uuid())
-  name         String
-  userId       String?
-  user         User?         @relation(fields: [userId], references: [id])
-  value        Int
-  type         BudgetType
-  isDeletable  Boolean       @default(true)
-  isGlobal     Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  transactions Transaction[]
+  id               String        @id @default(uuid())
+  name             String
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id])
+  value            Int
+  type             BudgetType
+  baseEnvelopeId   String?
+  baseEnvelope     Envelope?     @relation("EnvelopeBase", fields: [baseEnvelopeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  derivedEnvelopes Envelope[]    @relation("EnvelopeBase")
+  isDeletable      Boolean       @default(true)
+  isGlobal         Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  transactions     Transaction[]
 
   @@index([userId])
+  @@index([baseEnvelopeId])
 }
 
 model Transaction {
