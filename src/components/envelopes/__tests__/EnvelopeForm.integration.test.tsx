@@ -19,10 +19,11 @@ import { EnvelopeForm } from "../EnvelopeForm";
 jest.mock("@/app/_actions/envelope");
 
 // Importar o mock após a declaração
-import { create as mockCreateEnvelope } from "@/app/_actions/envelope";
+import { create as mockCreateEnvelope, get as mockGetEnvelope } from "@/app/_actions/envelope";
 
 // Cast para Jest mock
 const mockCreateEnvelopeMock = mockCreateEnvelope as jest.Mock;
+const mockGetEnvelopeMock = mockGetEnvelope as jest.Mock;
 
 // Mock do toast
 const mockToast = jest.fn();
@@ -38,6 +39,9 @@ describe("EnvelopeForm - Integração com Actions", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+
+    // Configurar mock padrão para get
+    mockGetEnvelopeMock.mockResolvedValue([]);
 
     // Configurar mock padrão para sucesso
     mockCreateEnvelopeMock.mockResolvedValue({
