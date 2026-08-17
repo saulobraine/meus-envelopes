@@ -10,6 +10,16 @@ export async function get() {
     where: {
       OR: [{ userId: user.id }, { isGlobal: true }],
     },
+    include: {
+      baseEnvelope: {
+        select: {
+          id: true,
+          name: true,
+          value: true,
+          type: true,
+        },
+      },
+    },
     orderBy: { name: "asc" },
   });
 
