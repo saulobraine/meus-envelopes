@@ -25,9 +25,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { create as addTransaction } from "@/app/_actions/transactions/create";
 import { update as updateTransaction } from "@/app/_actions/transactions/update";
+import { notifyDataChanged } from "@/lib/events";
 import { get as getEnvelopes } from "@/app/_actions/envelope/get";
 import { useRouter } from "next/navigation";
 import {
@@ -191,6 +192,8 @@ export function TransactionDialog({
         onTransactionAdded();
       }
 
+      notifyDataChanged("transactions");
+      notifyDataChanged("dashboard");
       router.refresh();
     } catch (error) {
       console.error(error);
