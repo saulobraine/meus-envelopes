@@ -12,11 +12,11 @@ export const unstable_cache = jest.fn();
 
 // Mock do next/headers
 export const headers = jest.fn(() => new Map());
-export const cookies = jest.fn(() => ({
+export const cookies = jest.fn(async () => ({
   get: jest.fn(),
   set: jest.fn(),
   delete: jest.fn(),
-  getAll: jest.fn(),
+  getAll: jest.fn(() => []),
 }));
 
 // Mock do next/server
