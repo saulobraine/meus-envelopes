@@ -53,3 +53,7 @@ next-env.d.ts
 # logs de dev das capturas do redesign
 /design/dev.log
 /design/dev.err.log
+
+# Playwright (test:e2e)
+test-results/
+playwright-report/

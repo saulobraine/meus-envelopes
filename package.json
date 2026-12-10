@@ -12,7 +12,8 @@
     "db:health": "ts-node scripts/health-check.ts",
     "db:rollback": "ts-node scripts/rollback.ts",
     "db:seed": "ts-node prisma/seed.ts",
-    "db:fix-envelopes": "ts-node scripts/fix-null-envelopes.ts"
+    "db:fix-envelopes": "ts-node scripts/fix-null-envelopes.ts",
+    "test:e2e": "playwright test"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
@@ -83,6 +84,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.1.11",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",

@@ -24,7 +24,14 @@ const config: Config = {
     ],
   },
   // Ignore paths that are not relevant for testing
-  testPathIgnorePatterns: ["<rootDir>/.next/", "<rootDir>/node_modules/"],
+  // e2e/ e Playwright (test:e2e) — nunca rodar no Jest/jsdom
+  testPathIgnorePatterns: [
+    "<rootDir>/.next/",
+    "<rootDir>/node_modules/",
+    "<rootDir>/e2e/",
+    "<rootDir>/test-results/",
+    "<rootDir>/playwright-report/",
+  ],
 
   // Transform ignore patterns for ES modules
   transformIgnorePatterns: [
