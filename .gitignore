@@ -46,3 +46,6 @@ next-env.d.ts
 
 # maestri workspace runtime
 .maestri/
+
+# artefato local de agente (nao commitar)
+/GEMINI.md
