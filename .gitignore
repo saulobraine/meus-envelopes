@@ -49,3 +49,7 @@ next-env.d.ts
 
 # artefato local de agente (nao commitar)
 /GEMINI.md
+
+# logs de dev das capturas do redesign
+/design/dev.log
+/design/dev.err.log
