@@ -68,7 +68,7 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
   return (
     <div className="space-y-4">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
           <FormField
             control={form.control}
             name="name"
@@ -114,8 +114,8 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Senha</FormLabel>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Mínimo 6 caracteres"
@@ -124,23 +124,23 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
                       className="pr-10"
                       {...field}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      tabIndex={-1}
-                    >
-                      {showPassword ? (
-                        <EyeSlash className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                      <span className="sr-only">
-                        {showPassword ? "Ocultar senha" : "Ver senha"}
-                      </span>
-                    </button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? (
+                      <EyeSlash className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                    <span className="sr-only">
+                      {showPassword ? "Ocultar senha" : "Ver senha"}
+                    </span>
+                  </button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}
@@ -152,8 +152,8 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Confirmar Senha</FormLabel>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder="Repita sua senha"
@@ -162,23 +162,23 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
                       className="pr-10"
                       {...field}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      tabIndex={-1}
-                    >
-                      {showConfirmPassword ? (
-                        <EyeSlash className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                      <span className="sr-only">
-                        {showConfirmPassword ? "Ocultar senha" : "Ver senha"}
-                      </span>
-                    </button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeSlash className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                    <span className="sr-only">
+                      {showConfirmPassword ? "Ocultar senha" : "Ver senha"}
+                    </span>
+                  </button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

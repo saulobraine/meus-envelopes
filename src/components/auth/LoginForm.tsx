@@ -59,7 +59,7 @@ export function LoginForm({ onNavigateToSignUp }: LoginFormProps) {
   return (
     <div className="space-y-4">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
           <FormField
             control={form.control}
             name="email"
@@ -89,8 +89,8 @@ export function LoginForm({ onNavigateToSignUp }: LoginFormProps) {
                   <FormLabel>Senha</FormLabel>
                   <ForgotPasswordDialog />
                 </div>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
@@ -99,23 +99,23 @@ export function LoginForm({ onNavigateToSignUp }: LoginFormProps) {
                       className="pr-10"
                       {...field}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      tabIndex={-1}
-                    >
-                      {showPassword ? (
-                        <EyeSlash className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                      <span className="sr-only">
-                        {showPassword ? "Ocultar senha" : "Ver senha"}
-                      </span>
-                    </button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? (
+                      <EyeSlash className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                    <span className="sr-only">
+                      {showPassword ? "Ocultar senha" : "Ver senha"}
+                    </span>
+                  </button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

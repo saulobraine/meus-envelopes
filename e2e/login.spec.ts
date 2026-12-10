@@ -35,15 +35,11 @@ test.describe("Login redesenhado", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  // BUG REAL (pre-existente ao redesign, nao corrigido aqui por regra da tarefa):
-  // o <form> do LoginForm nao tem noValidate, entao a validacao nativa HTML5
-  // (type=email + validity.typeMismatch=true) bloqueia o submit antes do
-  // zodResolver rodar — a mensagem "Insira um e-mail válido" nunca aparece
-  // para e-mail malformado (so aparece para campo vazio, que passa no HTML5).
-  // Evidencia: probe em browser real — apos fill("nao-e-email") validity =
-  // false/typeMismatch=true, form.noValidate=false, nenhum POST, nenhuma
-  // mensagem de erro renderizada. Correcao sugerida (produto): noValidate no form.
-  test.fixme("validadores exibem erro para e-mail invalido (bloqueado por bug HTML5/sem noValidate)", async ({ page }) => {
+  // Regressao: sem noValidate, a validacao nativa HTML5 (type=email +
+  // validity.typeMismatch=true) bloqueava o submit antes do zodResolver
+  // rodar e a mensagem nunca aparecia para e-mail malformado. Corrigido com
+  // noValidate no form — o Zod e a unica fonte de validacao.
+  test("validadores exibem erro para e-mail invalido", async ({ page }) => {
     await page.goto("/login");
     await page.getByPlaceholder("seu.email@exemplo.com").fill("nao-e-email");
     await page.getByPlaceholder("••••••••").fill("senha123");
