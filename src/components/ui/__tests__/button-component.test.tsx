@@ -90,19 +90,19 @@ describe("Button Component", () => {
     it("deve usar tamanho default quando não especificado", () => {
       render(<Button>Clique aqui</Button>);
       const button = screen.getByRole("button");
-      expect(button).toHaveClass("h-10", "px-4", "py-2");
+      expect(button).toHaveClass("h-11", "px-5", "py-2");
     });
 
     it("deve aplicar tamanho sm", () => {
       render(<Button size="sm">Clique aqui</Button>);
       const button = screen.getByRole("button");
-      expect(button).toHaveClass("h-9", "rounded-md", "px-3");
+      expect(button).toHaveClass("h-9", "rounded-lg", "px-3");
     });
 
     it("deve aplicar tamanho lg", () => {
       render(<Button size="lg">Clique aqui</Button>);
       const button = screen.getByRole("button");
-      expect(button).toHaveClass("h-11", "rounded-md", "px-8");
+      expect(button).toHaveClass("h-12", "rounded-xl", "px-8");
     });
 
     it("deve aplicar tamanho icon", () => {
