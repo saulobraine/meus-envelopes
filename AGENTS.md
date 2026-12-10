@@ -222,3 +222,13 @@ Ao planejar ou realizar alterações neste repositório:
 3. **Proteção de Branches & Commits:** Nunca realize commits em `develop`, `main` ou `master`. Sempre crie uma nova branch para as mudanças e estruture commits atômicos em `pt-BR`.
 4. **Testes:** Ao criar ou modificar Server Actions e utilitários, crie ou atualize os testes correspondentes em `src/app/_actions/__tests__/` ou arquivos `*.test.ts`.
 5. **Comunicação:** Forneça explicações claras em português brasileiro (`pt-BR`) com links clicáveis para os arquivos alterados.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
