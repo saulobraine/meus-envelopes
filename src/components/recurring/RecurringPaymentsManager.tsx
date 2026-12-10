@@ -158,7 +158,7 @@ export function RecurringPaymentsManager() {
             {payments.map((payment) => (
               <div
                 key={payment.id}
-                className={`flex items-center justify-between p-4 border rounded-lg transition-all ${
+                className={`flex items-center justify-between p-4 border rounded-2xl transition-all ${
                   payment.isActive
                     ? "hover:bg-muted/50 border-border"
                     : "opacity-60 border-dashed"

@@ -117,7 +117,7 @@ export default function ImportacoesPage() {
               {importJobs.map((job) => (
                 <div
                   key={job.id}
-                  className="flex items-center justify-between p-4 border rounded-lg"
+                  className="flex items-center justify-between p-4 border rounded-2xl"
                 >
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">

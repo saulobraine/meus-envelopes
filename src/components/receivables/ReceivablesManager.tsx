@@ -241,7 +241,7 @@ export function ReceivablesManager() {
               paginatedReceivables.map((receivable) => (
                 <div
                   key={receivable.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between p-4 border rounded-2xl hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">

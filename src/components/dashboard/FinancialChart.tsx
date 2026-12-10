@@ -192,7 +192,7 @@ export const FinancialChart = ({
               content={({ active, payload, label }) => {
                 if (active && payload && payload.length) {
                   return (
-                    <div className="rounded-lg border bg-background p-3 shadow-sm">
+                    <div className="rounded-2xl border bg-background p-3 shadow-sm">
                       <div className="grid gap-2">
                         <div className="font-medium text-sm">{label}</div>
                         {payload.map((entry, index) => {

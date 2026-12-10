@@ -99,7 +99,7 @@ const UserDropdown = () => {
             {sharedAccounts.map((account) => (
               <div
                 key={account.id}
-                className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                className={`p-3 rounded-xl border cursor-pointer transition-colors ${
                   account.active
                     ? "bg-primary/10 border-primary"
                     : "hover:bg-muted"
@@ -209,7 +209,7 @@ const AppSidebar = () => {
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`flex flex-row items-center py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+                  className={`flex flex-row items-center py-2.5 text-sm font-medium rounded-xl transition-colors whitespace-nowrap ${
                     isCollapsed ? "justify-center px-2" : "px-3.5 gap-3"
                   } ${
                     active
@@ -271,8 +271,8 @@ export const DashboardLayout = ({
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
-              <div className="text-sm text-muted-foreground">
-                💡 Dica: Use <kbd className="px-2 py-1 text-xs bg-muted rounded border">Ctrl + E</kbd> para nova transação
+              <div className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:flex">
+                💡 Dica: Use <kbd className="rounded-md border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium text-foreground">Ctrl + E</kbd> para nova transação
               </div>
             </div>
             <UserDropdown />

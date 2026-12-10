@@ -73,13 +73,13 @@ function AuthContent() {
   };
 
   return (
-    <Card className="w-full max-w-md shadow-lg border-border">
-      <CardHeader className="text-center space-y-2 pb-4">
-        <div className="flex justify-center items-center gap-2 text-primary">
-          <div className="p-2 rounded-xl bg-primary/10">
-            <EnvelopeSimple className="h-6 w-6 text-primary" weight="bold" />
+    <Card className="w-full max-w-[440px] border-border">
+      <CardHeader className="space-y-2 px-8 pt-8 pb-4">
+        <div className="flex items-center gap-3 pb-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <EnvelopeSimple className="h-[22px] w-[22px]" weight="bold" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">
+          <span className="text-lg font-bold tracking-tight text-foreground">
             Meus Envelopes
           </span>
         </div>
@@ -93,7 +93,7 @@ function AuthContent() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 px-8 pb-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-4">
             <TabsTrigger value="login">Entrar</TabsTrigger>
@@ -140,10 +140,10 @@ function AuthContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4 sm:p-8">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4 sm:p-8">
       <Suspense
         fallback={
-          <Card className="w-full max-w-md p-8 animate-pulse text-center">
+          <Card className="w-full max-w-[440px] p-8 animate-pulse text-center">
             <div className="h-8 bg-muted rounded-md w-3/4 mx-auto mb-4" />
             <div className="h-4 bg-muted rounded-md w-1/2 mx-auto" />
           </Card>

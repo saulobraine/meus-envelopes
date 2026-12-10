@@ -107,7 +107,7 @@ function TransactionsListSkeleton() {
       {Array.from({ length: 3 }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between p-4 border rounded-lg"
+          className="flex items-center justify-between p-4 border rounded-2xl"
         >
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
@@ -672,7 +672,7 @@ export default function Page() {
                           Que tal começar organizando suas finanças?
                         </p>
 
-                        <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+                        <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-2xl p-4">
                           <p className="text-blue-800 dark:text-blue-100 text-sm font-medium">
                             💡 <strong>Dica:</strong> Comece adicionando sua
                             primeira entrada ou saída!
@@ -711,7 +711,7 @@ export default function Page() {
                 {currentTransactions.map((transaction: Transaction) => (
                   <div
                     key={transaction.id}
-                    className="flex items-center justify-between p-4 border rounded-lg"
+                    className="flex items-center justify-between p-4 border rounded-2xl"
                   >
                     <div className="flex items-center gap-4 flex-1">
                       {transaction.type === "INCOME" ? (

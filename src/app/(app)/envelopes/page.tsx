@@ -202,7 +202,7 @@ function EnvelopesPageContent() {
         </CardHeader>
         <CardContent>
           {filteredAndSortedEnvelopes.length === 0 ? (
-            <div className="text-center py-12 border border-dashed rounded-lg bg-muted/20">
+            <div className="text-center py-12 border border-dashed rounded-2xl bg-muted/20">
               <FolderSimple className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
               <p className="text-muted-foreground font-medium">
                 {searchTerm.trim()
