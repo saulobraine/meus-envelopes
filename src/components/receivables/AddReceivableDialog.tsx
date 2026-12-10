@@ -153,7 +153,7 @@ export function AddReceivableDialog({
               onChange={(e) =>
                 setFormData({ ...formData, amount: e.target.value })
               }
-              placeholder="0,00"
+              placeholder="R$ 0,00"
               required
             />
           </div>

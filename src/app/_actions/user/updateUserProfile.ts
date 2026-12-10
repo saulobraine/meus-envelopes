@@ -1,20 +1,21 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 export async function updateUserProfile(formData: FormData) {
   const name = formData.get("name") as string;
+  const { user } = await getAuthenticatedUser();
 
-  const supabase = await createClient();
+  if (!user || !user.id) {
+    throw new Error("Usuário não autenticado.");
+  }
 
-  const { error } = await supabase.auth.updateUser({
+  await prisma.user.update({
+    where: { id: user.id },
     data: { name },
   });
-
-  if (error) {
-    throw new Error(`Error updating user: ${error.message}`);
-  }
 
   revalidatePath("/configuracoes");
 }

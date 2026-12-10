@@ -29,7 +29,7 @@ interface HealthStatus {
   details: {
     connection?: string;
     tables?: string[];
-    data?: Record<string, any>;
+    data?: Record<string, string | number>;
     performance?: Record<string, number>;
   };
   timestamp: string;
@@ -86,7 +86,7 @@ async function checkTables(): Promise<{ success: boolean; tables?: string[] }> {
 
 async function checkData(): Promise<{
   success: boolean;
-  data?: Record<string, any>;
+  data?: Record<string, string | number>;
 }> {
   try {
     // Verificar dados essenciais

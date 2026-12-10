@@ -86,6 +86,42 @@ export function ImportTransactionsDialog({
 
   const { toast } = useToast();
 
+  // Função para fazer parse correto de CSV com aspas (mesma da API)
+  const parseCSVLine = (line: string): string[] => {
+    const result: string[] = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+
+      if (char === '"') {
+        inQuotes = !inQuotes;
+      } else if (char === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += char;
+      }
+    }
+
+    // Adicionar o último campo
+    result.push(current.trim());
+
+    // Remover aspas externas de cada campo
+    const cleanedResult = result.map((field) => {
+      if (field.startsWith('"') && field.endsWith('"')) {
+        return field.slice(1, -1);
+      }
+      return field;
+    });
+
+    console.log(`[parseCSVLine] Linha original: "${line}"`);
+    console.log(`[parseCSVLine] Campos extraídos:`, cleanedResult);
+
+    return cleanedResult;
+  };
+
   const processFile = useCallback(
     async (file: File) => {
       try {
@@ -237,42 +273,6 @@ export function ImportTransactionsDialog({
     maxFiles: 1,
     maxSize: 50 * 1024 * 1024, // 50MB
   });
-
-  // Função para fazer parse correto de CSV com aspas (mesma da API)
-  const parseCSVLine = (line: string): string[] => {
-    const result: string[] = [];
-    let current = "";
-    let inQuotes = false;
-
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-
-      if (char === '"') {
-        inQuotes = !inQuotes;
-      } else if (char === "," && !inQuotes) {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += char;
-      }
-    }
-
-    // Adicionar o último campo
-    result.push(current.trim());
-
-    // Remover aspas externas de cada campo
-    const cleanedResult = result.map((field) => {
-      if (field.startsWith('"') && field.endsWith('"')) {
-        return field.slice(1, -1);
-      }
-      return field;
-    });
-
-    console.log(`[parseCSVLine] Linha original: "${line}"`);
-    console.log(`[parseCSVLine] Campos extraídos:`, cleanedResult);
-
-    return cleanedResult;
-  };
 
   const generatePreview = () => {
     if (

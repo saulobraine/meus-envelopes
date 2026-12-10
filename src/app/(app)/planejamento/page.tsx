@@ -47,7 +47,7 @@ async function PlanningPageContent() {
               </div>
               <div>
                 <Label htmlFor="value">Valor</Label>
-                <CurrencyInput name="value" id="value" required />
+                <CurrencyInput name="value" id="value" placeholder="R$ 0,00" required />
               </div>
               <div>
                 <Label htmlFor="type">Tipo</Label>

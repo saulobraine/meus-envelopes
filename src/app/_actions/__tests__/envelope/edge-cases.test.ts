@@ -353,24 +353,20 @@ describe("Envelope - Casos de Borda e Cenários Especiais", () => {
       mockFormData.set("value", "2000");
       mockFormData.set("type", "MONETARY");
 
-      mockPrisma.envelope.update.mockRejectedValue(
-        new Error("Record to update not found")
-      );
+      mockPrisma.envelope.findFirst.mockResolvedValue(null);
 
       await expect(update("id-inexistente", mockFormData)).rejects.toThrow(
-        "Record to update not found"
+        "Envelope não encontrado."
       );
     });
 
     it("deve lidar com envelope que não pode ser deletado", async () => {
       const mockPrisma = prisma as jest.Mocked<typeof prisma>;
 
-      mockPrisma.envelope.delete.mockRejectedValue(
-        new Error("Cannot delete non-deletable envelope")
-      );
+      mockPrisma.envelope.findFirst.mockResolvedValue(null);
 
       await expect(remove("envelope-não-deletável")).rejects.toThrow(
-        "Cannot delete non-deletable envelope"
+        "Envelope não encontrado ou não pode ser excluído."
       );
     });
 

@@ -24,10 +24,6 @@ export default function ImportacoesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    fetchImportJobs();
-  }, []);
-
   const fetchImportJobs = async () => {
     try {
       const response = await fetch("/api/imports");
@@ -43,6 +39,10 @@ export default function ImportacoesPage() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchImportJobs();
+  }, []);
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {

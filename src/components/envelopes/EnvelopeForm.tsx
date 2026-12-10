@@ -13,8 +13,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
-import { create } from "@/app/_actions/envelope";
+import { create, get } from "@/app/_actions/envelope";
+import { notifyDataChanged } from "@/lib/events";
 import { Plus } from "phosphor-react";
 import {
   Select,
@@ -23,7 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BudgetType } from "@prisma/client";
+import { BudgetType, Envelope } from "@prisma/client";
+import { useEffect, useMemo, useState } from "react";
 
 const FormSchema = z.object({
   name: z.string().min(2, {
@@ -35,28 +39,72 @@ const FormSchema = z.object({
   type: z.nativeEnum(BudgetType).refine((val) => !!val, {
     message: "Selecione um tipo de valor.",
   }),
+  baseEnvelopeId: z.string().optional(),
 });
 
 interface EnvelopeFormProps {
   onSuccess: () => void;
+  envelopes?: Envelope[];
 }
 
-export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
+export function EnvelopeForm({ onSuccess, envelopes }: EnvelopeFormProps) {
   const { toast } = useToast();
+  const [internalEnvelopes, setInternalEnvelopes] = useState<Envelope[]>(
+    envelopes || []
+  );
+
+  useEffect(() => {
+    if (envelopes) {
+      setInternalEnvelopes(envelopes);
+    } else if (typeof get === "function") {
+      try {
+        const result = get();
+        if (result && typeof result.then === "function") {
+          result
+            .then((data) => {
+              if (data && Array.isArray(data)) setInternalEnvelopes(data);
+            })
+            .catch(() => {});
+        }
+      } catch {
+        // Ignora erros de carregamento assíncrono em testes
+      }
+    }
+  }, [envelopes]);
+
+  // Filtrar apenas envelopes com valor fixo (MONETARY) e com valor maior que zero
+  const fixedEnvelopes = useMemo(() => {
+    return internalEnvelopes.filter(
+      (env) => env.type === BudgetType.MONETARY && env.value > 0
+    );
+  }, [internalEnvelopes]);
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       name: "",
       value: 0,
       type: BudgetType.MONETARY,
+      baseEnvelopeId: "",
     },
   });
+
+  const selectedType = form.watch("type");
+  const selectedBaseEnvelopeId = form.watch("baseEnvelopeId");
+  const currentValue = form.watch("value");
+
+  const selectedBaseEnvelope = useMemo(() => {
+    return fixedEnvelopes.find((env) => env.id === selectedBaseEnvelopeId);
+  }, [fixedEnvelopes, selectedBaseEnvelopeId]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("value", String(data.value));
     formData.append("type", data.type);
+    if (data.baseEnvelopeId) {
+      formData.append("baseEnvelopeId", data.baseEnvelopeId);
+    }
 
     try {
       await create(formData);
@@ -67,6 +115,7 @@ export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
       });
 
       form.reset();
+      notifyDataChanged("envelopes");
       onSuccess();
     } catch (error) {
       toast({
@@ -97,7 +146,7 @@ export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
           )}
         />
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="type"
@@ -105,7 +154,12 @@ export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
               <FormItem className="flex-1">
                 <FormLabel>Tipo de Valor</FormLabel>
                 <Select
-                  onValueChange={field.onChange}
+                  onValueChange={(val) => {
+                    field.onChange(val);
+                    if (val === BudgetType.MONETARY) {
+                      form.setValue("baseEnvelopeId", "");
+                    }
+                  }}
                   defaultValue={field.value}
                 >
                   <FormControl>
@@ -122,6 +176,7 @@ export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name="value"
@@ -129,18 +184,78 @@ export function EnvelopeForm({ onSuccess }: EnvelopeFormProps) {
               <FormItem className="flex-1">
                 <FormLabel>Valor</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="30"
-                    {...field}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                  />
+                  {selectedType === BudgetType.PERCENTAGE ? (
+                    <Input
+                      type="number"
+                      placeholder="10"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                  ) : (
+                    <CurrencyInput
+                      placeholder="R$ 0,00"
+                      value={field.value}
+                      onChange={(e) => {
+                        const numeric =
+                          parseInt(e.target.value.replace(/\D/g, ""), 10) || 0;
+                        field.onChange(numeric);
+                      }}
+                    />
+                  )}
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
+
+        {selectedType === BudgetType.PERCENTAGE && (
+          <div className="space-y-2">
+            <FormField
+              control={form.control}
+              name="baseEnvelopeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Envelope Base (Valor Fixo)</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value || ""}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o envelope base com valor fixo" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {fixedEnvelopes.length === 0 ? (
+                        <SelectItem value="none" disabled>
+                          Nenhum envelope de valor fixo disponível (com valor &gt; 0)
+                        </SelectItem>
+                      ) : (
+                        fixedEnvelopes.map((env) => (
+                          <SelectItem key={env.id} value={env.id}>
+                            {env.name} ({formatCurrency(env.value)})
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {selectedBaseEnvelope && currentValue > 0 && (
+              <p className="text-xs text-muted-foreground bg-muted/40 p-2.5 rounded-md border">
+                💡 Corresponde a aproximadamente{" "}
+                <strong className="text-foreground font-semibold">
+                  {formatCurrency((selectedBaseEnvelope.value * currentValue) / 100)}
+                </strong>{" "}
+                ({currentValue}% de {formatCurrency(selectedBaseEnvelope.value)} do envelope &quot;{selectedBaseEnvelope.name}&quot;).
+              </p>
+            )}
+          </div>
+        )}
 
         <Button
           type="submit"

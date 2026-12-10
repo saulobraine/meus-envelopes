@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { get as getTransactions } from "@/app/_actions/transactions/get";
 import { remove as removeTransaction } from "@/app/_actions/transactions/remove";
 import { removeAllTransactions } from "@/app/_actions/transactions/removeAll";
@@ -50,36 +50,52 @@ import { Transaction } from "@/types/transaction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import { useRealtimeSync } from "@/hooks/use-realtime-sync";
+import { notifyDataChanged } from "@/lib/events";
 
-// Hook para contador animado
-function useAnimatedCounter(targetValue: number, duration: number = 1000) {
-  const [displayValue, setDisplayValue] = useState(0);
+// Hook para contador animado suave com duração de no máximo 600ms
+function useAnimatedCounter(targetValue: number, duration: number = 600) {
+  const [displayValue, setDisplayValue] = useState(targetValue);
+  const prevTargetRef = useRef(targetValue);
 
   useEffect(() => {
-    const startValue = displayValue;
+    const startValue = prevTargetRef.current;
     const endValue = targetValue;
-    const startTime = Date.now();
+    prevTargetRef.current = targetValue;
 
-    const animate = () => {
-      const currentTime = Date.now();
+    if (startValue === endValue) {
+      setDisplayValue(endValue);
+      return;
+    }
+
+    const startTime = performance.now();
+    let animationFrameId: number;
+
+    const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
 
-      // Função de easing (ease-out)
+      // Função de easing (ease-out cubic)
       const easeOut = 1 - Math.pow(1 - progress, 3);
       const currentValue = startValue + (endValue - startValue) * easeOut;
 
       setDisplayValue(Math.round(currentValue));
 
       if (progress < 1) {
-        requestAnimationFrame(animate);
+        animationFrameId = requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(endValue);
       }
     };
 
-    if (targetValue !== displayValue) {
-      requestAnimationFrame(animate);
-    }
-  }, [targetValue, duration, displayValue]);
+    animationFrameId = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, [targetValue, duration]);
 
   return displayValue;
 }
@@ -190,9 +206,14 @@ export default function Page() {
     fetchTransactions();
   }, [fetchTransactions]);
 
+  // Sincronização em tempo real de transações ao focar na aba ou em eventos do app
+  useRealtimeSync(fetchTransactions, { eventTypes: ["transactions", "all"] });
+
   const handleTransactionAdded = () => {
     // Recarrega os dados do servidor para garantir consistência
     fetchTransactions();
+    notifyDataChanged("transactions");
+    notifyDataChanged("dashboard");
 
     // Reseta para a primeira página se necessário
     if (currentPage !== 1) {
@@ -350,6 +371,8 @@ export default function Page() {
     setDeletingTransactionId(transactionId);
     try {
       await removeTransaction(transactionId);
+      notifyDataChanged("transactions");
+      notifyDataChanged("dashboard");
       toast({
         title: "Transação excluída",
         description: "A transação foi excluída com sucesso.",
@@ -379,6 +402,8 @@ export default function Page() {
     setIsDeletingAll(true);
     try {
       const result = await removeAllTransactions();
+      notifyDataChanged("transactions");
+      notifyDataChanged("dashboard");
       toast({
         title: "Transações excluídas",
         description: result.message,

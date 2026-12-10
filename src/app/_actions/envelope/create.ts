@@ -9,15 +9,21 @@ const envelopeSchema = z.object({
   name: z.string().min(1),
   value: z.coerce.number(),
   type: z.enum(["PERCENTAGE", "MONETARY"]),
+  baseEnvelopeId: z.string().nullable().optional(),
 });
 
 export async function create(formData: FormData) {
   const { user } = await getAuthenticatedUser();
 
+  const rawBaseEnvelopeId = formData.get("baseEnvelopeId");
   const parsed = envelopeSchema.parse({
     name: formData.get("name") as string,
     value: formData.get("value") as string,
     type: formData.get("type") as string,
+    baseEnvelopeId:
+      typeof rawBaseEnvelopeId === "string" && rawBaseEnvelopeId.trim() !== ""
+        ? rawBaseEnvelopeId.trim()
+        : null,
   });
 
   const existingEnvelope = await prisma.envelope.findFirst({
@@ -31,12 +37,29 @@ export async function create(formData: FormData) {
     throw new Error("Já existe um envelope com este nome.");
   }
 
-  await prisma.envelope.create({
-    data: {
-      ...parsed,
-      userId: user.id,
-    },
+  const dataToCreate: {
+    name: string;
+    value: number;
+    type: "PERCENTAGE" | "MONETARY";
+    userId: string;
+    baseEnvelopeId?: string | null;
+  } = {
+    name: parsed.name,
+    value: parsed.value,
+    type: parsed.type,
+    userId: user.id,
+  };
+
+  if (parsed.type === "PERCENTAGE" && parsed.baseEnvelopeId) {
+    dataToCreate.baseEnvelopeId = parsed.baseEnvelopeId;
+  }
+
+  const created = await prisma.envelope.create({
+    data: dataToCreate,
   });
 
   revalidatePath("/dashboard");
+  revalidatePath("/envelopes");
+
+  return { success: true, data: created };
 }

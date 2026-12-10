@@ -12,6 +12,16 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 
+// Mock do useAuth
+jest.mock("@/hooks/use-auth", () => ({
+  useAuth: jest.fn(() => ({
+    user: { id: "1", name: "João Silva", email: "joao@exemplo.com" },
+    loading: false,
+    signOut: jest.fn(),
+    isAuthenticated: true,
+  })),
+}));
+
 // Mock do usePathname do Next.js
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/dashboard"),
@@ -251,10 +261,10 @@ describe("DashboardLayout", () => {
         .closest("[data-state]");
       const sidebarWrapper = sidebarContainer?.parentElement;
 
-      // Verificar se algum elemento pai tem a classe w-60
+      // Verificar se algum elemento pai tem a classe w-72
       // Se não encontrar, verificar se o elemento sidebar tem a classe correta
-      if (sidebarWrapper && sidebarWrapper.classList.contains("w-60")) {
-        expect(sidebarWrapper).toHaveClass("w-60");
+      if (sidebarWrapper && sidebarWrapper.classList.contains("w-72")) {
+        expect(sidebarWrapper).toHaveClass("w-72");
       } else {
         // Alternativa: verificar se o elemento sidebar tem a classe correta
         const sidebar = screen

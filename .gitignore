@@ -43,3 +43,9 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# maestri workspace runtime
+.maestri/
+
+# artefato local de agente (nao commitar)
+/GEMINI.md
