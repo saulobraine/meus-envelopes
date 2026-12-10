@@ -1,0 +1,14 @@
+# tokens — slug: 
+primary: #9333EA
+primary-deep: #7800CE
+lilac: #F3E8FF
+background: #F8FAFC
+card: #FFFFFF
+border: #E2E8F0
+text-primary: #0F172A
+text-muted: #64748B
+font: Inter
+radius-card: 16px
+radius-control: 10-12px
+shadow-card: 0 1px 3px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.03)
+shadow-modal: 0 12px 32px rgba(15,23,42,.08)

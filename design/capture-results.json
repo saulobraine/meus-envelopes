@@ -1,0 +1,74 @@
+{
+  "routes": {
+    "/login": "/login",
+    "/dashboard": "/dashboard",
+    "/envelopes": "/envelopes",
+    "/transacoes": "/transacoes",
+    "/transacoes/importacoes": "/transacoes/importacoes",
+    "/contas-pendentes": "/contas-pendentes",
+    "/pagamentos-recorrentes": "/pagamentos-recorrentes",
+    "/planejamento": "/planejamento",
+    "/configuracoes": "/configuracoes",
+    "/shared/overview": "/shared/overview",
+    "/shared/members": "/shared/members",
+    "/shared/settings": "/shared/settings",
+    "/": "/login",
+    "/cadastro": "/login?tab=signup"
+  },
+  "shots": [
+    "login.png",
+    "login-cadastro.png",
+    "dashboard.png",
+    "dashboard-transacao-dialog.png",
+    "envelopes.png",
+    "envelopes-novo-envelope-modal.png",
+    "transacoes.png",
+    "transacoes-nova-transacao-modal.png",
+    "importacoes.png",
+    "importacoes-nova-importacao-modal.png",
+    "contas-pendentes.png",
+    "contas-pendentes-novo-recebivel-modal.png",
+    "contas-pendentes-servicos.png",
+    "contas-pendentes-novo-servico-modal.png",
+    "contas-pendentes-clientes.png",
+    "contas-pendentes-novo-cliente-modal.png",
+    "pagamentos-recorrentes.png",
+    "pagamentos-recorrentes-novo-modal.png",
+    "planejamento.png",
+    "configuracoes.png",
+    "shared-overview.png",
+    "shared-members.png",
+    "shared-settings.png",
+    "login-mobile.png",
+    "login-cadastro-mobile.png",
+    "dashboard-mobile.png",
+    "envelopes-mobile.png",
+    "transacoes-mobile.png",
+    "contas-pendentes-mobile.png",
+    "pagamentos-recorrentes-mobile.png",
+    "planejamento-mobile.png",
+    "configuracoes-mobile.png"
+  ],
+  "blocked": [
+    {
+      "item": "login-esqueci-senha-modal.png",
+      "why": "link Esqueci minha senha nao encontrado"
+    },
+    {
+      "item": "dashboard-user-menu.png",
+      "why": "botao avatar nao localizado"
+    },
+    {
+      "item": "dashboard-dark.png",
+      "why": "ThemeToggle nao localizado"
+    },
+    {
+      "item": "envelopes-editar-modal.png",
+      "why": "sem envelope/registros para editar (empty state)"
+    },
+    {
+      "item": "transacoes-editar-modal.png",
+      "why": "sem transacao/registros para editar"
+    }
+  ]
+}
