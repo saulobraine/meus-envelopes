@@ -40,7 +40,13 @@ async function PlanningPageContent() {
             <CardTitle>Envelopes</CardTitle>
           </CardHeader>
           <CardContent>
-            <form action={createEnvelope} className="space-y-4 mb-4">
+            <form
+              action={async (fd) => {
+                "use server";
+                await createEnvelope(fd);
+              }}
+              className="space-y-4 mb-4"
+            >
               <div>
                 <Label htmlFor="name">Nome do Envelope</Label>
                 <Input type="text" name="name" id="name" required />
