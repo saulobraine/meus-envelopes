@@ -122,7 +122,7 @@ export function AddServiceDialog({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, price: e.target.value }))
                 }
-                placeholder="0,00"
+                placeholder="R$ 0,00"
                 required
               />
             </div>

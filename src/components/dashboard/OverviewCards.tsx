@@ -13,7 +13,6 @@ import { getDashboardOverview } from "@/app/_actions/dashboard/getDashboardOverv
 import { useEffect, useState } from "react";
 import { ColorUtility } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
-import { useAuth } from "@/hooks/use-auth";
 
 interface PercentageChange {
   value: number;
@@ -35,8 +34,6 @@ interface OverviewCardsProps {
 export const OverviewCards = ({
   period = "this-month",
 }: OverviewCardsProps) => {
-  const { isAuthenticated, loading: authLoading } = useAuth();
-
   const [data, setData] = useState({
     totalBalance: 0,
     monthlyIncome: 0,
@@ -62,30 +59,30 @@ export const OverviewCards = ({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Only fetch data if user is authenticated
-    if (!isAuthenticated || authLoading) return;
+    let isMounted = true;
 
     const fetchData = async () => {
+      setLoading(true);
       try {
         const result = await getDashboardOverview(period);
-        setData(result);
+        if (isMounted) {
+          setData(result);
+        }
       } catch (error) {
         console.error("Erro ao carregar dados do dashboard:", error);
-        // If authentication error, redirect to login
-        if (
-          error instanceof Error &&
-          error.message === "User not authenticated."
-        ) {
-          window.location.href = "/login";
-          return;
-        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchData();
-  }, [period, isAuthenticated, authLoading]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [period]);
 
   if (loading) {
     return (
@@ -106,7 +103,7 @@ export const OverviewCards = ({
   const metrics = [
     {
       title: "Saldo Líquido",
-      value: formatCurrency(data.totalBalance), // formatCurrency already handles cents conversion
+      value: formatCurrency(data.totalBalance),
       change: data.balanceChange.stringValue,
       icon: CurrencyDollar,
       colorClass: ColorUtility.getTrendColorClass(
@@ -121,7 +118,7 @@ export const OverviewCards = ({
     },
     {
       title: "Entradas",
-      value: formatCurrency(data.monthlyIncome), // formatCurrency already handles cents conversion
+      value: formatCurrency(data.monthlyIncome),
       change: data.incomeChange.stringValue,
       icon: TrendUp,
       colorClass: ColorUtility.getTrendColorClass(data.incomeChange.isPositive),
@@ -134,15 +131,15 @@ export const OverviewCards = ({
     },
     {
       title: "Saídas",
-      value: formatCurrency(data.monthlyExpenses), // formatCurrency already handles cents conversion
+      value: formatCurrency(data.monthlyExpenses),
       change: data.expensesChange.stringValue,
       icon: CreditCard,
       colorClass: ColorUtility.getTrendColorClass(
         data.expensesChange.isPositive,
         true
-      ), // true = isExpense
+      ),
       valueColorClass: ColorUtility.getValueColorClass(
-        data.monthlyExpenses, // Already positive after Math.abs()
+        data.monthlyExpenses,
         true
       ),
       showTrend: data.expensesChange.value !== 0,
@@ -154,7 +151,7 @@ export const OverviewCards = ({
     },
     {
       title: "A Receber",
-      value: formatCurrency(data.amountToReceive), // formatCurrency already handles cents conversion
+      value: formatCurrency(data.amountToReceive),
       change: "",
       icon: Receipt,
       colorClass: "",
@@ -165,7 +162,7 @@ export const OverviewCards = ({
     },
     {
       title: "Saldo Geral",
-      value: formatCurrency(data.generalBalance), // formatCurrency already handles cents conversion
+      value: formatCurrency(data.generalBalance),
       change: "",
       icon: Cardholder,
       colorClass: "",

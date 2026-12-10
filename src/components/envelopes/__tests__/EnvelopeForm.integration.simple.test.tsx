@@ -20,17 +20,21 @@ jest.mock("@/app/_actions/envelope");
 jest.mock("@/hooks/use-toast");
 
 // Importar os mocks após a declaração
-import { create as mockCreateEnvelope } from "@/app/_actions/envelope";
+import { create as mockCreateEnvelope, get as mockGetEnvelope } from "@/app/_actions/envelope";
 import { useToast } from "@/hooks/use-toast";
 
 // Cast para Jest mock
 const mockCreateEnvelopeMock = mockCreateEnvelope as jest.Mock;
+const mockGetEnvelopeMock = mockGetEnvelope as jest.Mock;
 
 describe("EnvelopeForm - Integração Simples", () => {
   const user = userEvent.setup();
 
   beforeEach(() => {
     jest.clearAllMocks();
+
+    // Configurar mock padrão para get
+    mockGetEnvelopeMock.mockResolvedValue([]);
 
     // Configurar mock padrão para sucesso
     mockCreateEnvelopeMock.mockResolvedValue({
@@ -68,7 +72,7 @@ describe("EnvelopeForm - Integração Simples", () => {
 
       // Verificar se os valores foram preenchidos
       expect(nameInput).toHaveValue("Teste");
-      expect(valueInput).toHaveValue(100);
+      expect(valueInput.value).toMatch(/R\$\s*1,00/);
 
       // Verificar se o botão está habilitado
       expect(submitButton).not.toBeDisabled();
@@ -187,7 +191,7 @@ describe("EnvelopeForm - Integração Simples", () => {
       const valueInput = screen.getByLabelText(/^valor$/i) as HTMLInputElement;
 
       expect(nameInput.value).toBe("");
-      expect(valueInput.value).toBe("0");
+      expect(valueInput.value).toMatch(/R\$\s*0,00/);
     });
 
     it("deve limpar campos após submissão bem-sucedida", async () => {
@@ -216,7 +220,7 @@ describe("EnvelopeForm - Integração Simples", () => {
 
       // Verificar se os campos foram limpos
       expect(nameInput.value).toBe("");
-      expect(valueInput.value).toBe("0");
+      expect(valueInput.value).toMatch(/R\$\s*0,00/);
     });
   });
 });

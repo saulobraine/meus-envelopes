@@ -24,10 +24,6 @@ export default function ImportacoesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    fetchImportJobs();
-  }, []);
-
   const fetchImportJobs = async () => {
     try {
       const response = await fetch("/api/imports");
@@ -43,6 +39,10 @@ export default function ImportacoesPage() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchImportJobs();
+  }, []);
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -117,7 +117,7 @@ export default function ImportacoesPage() {
               {importJobs.map((job) => (
                 <div
                   key={job.id}
-                  className="flex items-center justify-between p-4 border rounded-lg"
+                  className="flex items-center justify-between p-4 border rounded-2xl"
                 >
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">

@@ -16,6 +16,7 @@ import { EnvelopeForm } from "../EnvelopeForm";
 // Mock das dependências
 jest.mock("@/app/_actions/envelope", () => ({
   create: jest.fn(),
+  get: jest.fn().mockResolvedValue([]),
 }));
 
 jest.mock("@/hooks/use-toast", () => ({
@@ -58,7 +59,7 @@ describe("EnvelopeForm", () => {
       render(<EnvelopeForm onSuccess={mockOnSuccess} />);
 
       const nameInput = screen.getByPlaceholderText(/ex: supermercado/i);
-      const valueInput = screen.getByPlaceholderText("30");
+      const valueInput = screen.getByPlaceholderText(/R\$\s*0,00/i);
 
       expect(nameInput).toBeInTheDocument();
       expect(valueInput).toBeInTheDocument();
@@ -73,7 +74,7 @@ describe("EnvelopeForm", () => {
       const valueInput = screen.getByLabelText(/^valor$/i) as HTMLInputElement;
 
       expect(nameInput.value).toBe("");
-      expect(valueInput.value).toBe("0");
+      expect(valueInput.value).toMatch(/R\$\s*0,00/);
     });
   });
 
@@ -159,14 +160,62 @@ describe("EnvelopeForm", () => {
       const valueInput = screen.getByLabelText(/^valor$/i) as HTMLInputElement;
 
       expect(nameInput.value).toBe("");
-      expect(valueInput.value).toBe("0");
+      expect(valueInput.value).toMatch(/R\$\s*0,00/);
     });
 
-    it("deve ter tipo padrão EXPENSE", () => {
+    it("deve ter tipo padrão MONETARY", () => {
       render(<EnvelopeForm onSuccess={mockOnSuccess} />);
 
       const typeSelect = screen.getByLabelText(/tipo de valor/i);
       expect(typeSelect).toBeInTheDocument();
+    });
+  });
+
+  describe("Tipo Percentual e Seleção de Envelope Base", () => {
+    const mockEnvelopes = [
+      {
+        id: "env-1",
+        name: "Salário",
+        value: 5000,
+        type: "MONETARY" as const,
+        userId: "user-1",
+        isDeletable: true,
+        isGlobal: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "env-2",
+        name: "Envelope Zerado",
+        value: 0,
+        type: "MONETARY" as const,
+        userId: "user-1",
+        isDeletable: true,
+        isGlobal: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "env-3",
+        name: "Outro Percentual",
+        value: 20,
+        type: "PERCENTAGE" as const,
+        userId: "user-1",
+        isDeletable: true,
+        isGlobal: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    it("não deve exibir o seletor de envelope base quando o tipo for MONETARY", () => {
+      render(
+        <EnvelopeForm onSuccess={mockOnSuccess} envelopes={mockEnvelopes} />
+      );
+
+      expect(
+        screen.queryByLabelText(/envelope base/i)
+      ).not.toBeInTheDocument();
     });
   });
 });

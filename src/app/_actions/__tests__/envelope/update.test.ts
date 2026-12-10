@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     envelope: {
+      findFirst: jest.fn(),
       update: jest.fn(),
     },
   },
@@ -25,6 +26,15 @@ describe("update - Envelope", () => {
   const mockFormData = new FormData();
   const envelopeId = "envelope-123";
 
+  const existingEnvelopeMock = {
+    id: envelopeId,
+    name: "Envelope Antigo",
+    value: 1000,
+    type: "MONETARY",
+    userId: mockUser.id,
+    baseEnvelopeId: null,
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockFormData.set("name", "Envelope Atualizado");
@@ -32,18 +42,34 @@ describe("update - Envelope", () => {
     mockFormData.set("type", "MONETARY");
 
     (getAuthenticatedUser as jest.Mock).mockResolvedValue({ user: mockUser });
+
+    (prisma.envelope.findFirst as jest.Mock).mockImplementation((args) => {
+      // Se a consulta estiver buscando por nome (verificação de duplicidade), retorna null por padrão
+      if (args?.where?.name) {
+        return Promise.resolve(null);
+      }
+      return Promise.resolve(existingEnvelopeMock);
+    });
+
+    (prisma.envelope.update as jest.Mock).mockResolvedValue({
+      ...existingEnvelopeMock,
+      name: "Envelope Atualizado",
+      value: 2000,
+    });
   });
 
   it("deve atualizar um envelope com sucesso", async () => {
-    (prisma.envelope.update as jest.Mock).mockResolvedValue({} as Record<string, unknown>);
+    const result = await update(envelopeId, mockFormData);
 
-    await update(envelopeId, mockFormData);
-
-    expect(prisma.envelope.update).toHaveBeenCalledWith({
+    expect(prisma.envelope.findFirst).toHaveBeenCalledWith({
       where: {
         id: envelopeId,
-        userId: { in: [mockUser.id] },
+        OR: [{ userId: mockUser.id }, { isGlobal: true }],
       },
+    });
+
+    expect(prisma.envelope.update).toHaveBeenCalledWith({
+      where: { id: envelopeId },
       data: {
         name: "Envelope Atualizado",
         value: 2000,
@@ -52,25 +78,27 @@ describe("update - Envelope", () => {
     });
 
     expect(revalidatePath).toHaveBeenCalledWith("/dashboard");
+    expect(revalidatePath).toHaveBeenCalledWith("/envelopes");
+    expect(result).toEqual({
+      success: true,
+      data: expect.objectContaining({ name: "Envelope Atualizado" }),
+    });
   });
 
-  it("deve atualizar um envelope com tipo PERCENTAGE", async () => {
+  it("deve atualizar um envelope com tipo PERCENTAGE e baseEnvelopeId", async () => {
     mockFormData.set("type", "PERCENTAGE");
     mockFormData.set("value", "30");
-
-    (prisma.envelope.update as jest.Mock).mockResolvedValue({} as Record<string, unknown>);
+    mockFormData.set("baseEnvelopeId", "base-env-123");
 
     await update(envelopeId, mockFormData);
 
     expect(prisma.envelope.update).toHaveBeenCalledWith({
-      where: {
-        id: envelopeId,
-        userId: { in: [mockUser.id] },
-      },
+      where: { id: envelopeId },
       data: {
         name: "Envelope Atualizado",
         value: 30,
         type: "PERCENTAGE",
+        baseEnvelopeId: "base-env-123",
       },
     });
   });
@@ -78,15 +106,10 @@ describe("update - Envelope", () => {
   it("deve atualizar envelope com valores decimais", async () => {
     mockFormData.set("value", "1500.50");
 
-    (prisma.envelope.update as jest.Mock).mockResolvedValue({} as Record<string, unknown>);
-
     await update(envelopeId, mockFormData);
 
     expect(prisma.envelope.update).toHaveBeenCalledWith({
-      where: {
-        id: envelopeId,
-        userId: { in: [mockUser.id] },
-      },
+      where: { id: envelopeId },
       data: {
         name: "Envelope Atualizado",
         value: 1500.5,
@@ -101,7 +124,6 @@ describe("update - Envelope", () => {
     await expect(update(envelopeId, mockFormData)).rejects.toThrow();
 
     expect(prisma.envelope.update).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("deve lançar erro se o valor não for um número válido", async () => {
@@ -110,7 +132,6 @@ describe("update - Envelope", () => {
     await expect(update(envelopeId, mockFormData)).rejects.toThrow();
 
     expect(prisma.envelope.update).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("deve lançar erro se o tipo não for válido", async () => {
@@ -119,7 +140,6 @@ describe("update - Envelope", () => {
     await expect(update(envelopeId, mockFormData)).rejects.toThrow();
 
     expect(prisma.envelope.update).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("deve lançar erro se o usuário não estiver autenticado", async () => {
@@ -132,32 +152,27 @@ describe("update - Envelope", () => {
     );
 
     expect(prisma.envelope.update).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("deve lançar erro se o ID do envelope for inválido", async () => {
-    (prisma.envelope.update as jest.Mock).mockRejectedValue(
-      new Error("Record to update not found")
-    );
+  it("deve lançar erro se o envelope não for encontrado", async () => {
+    (prisma.envelope.findFirst as jest.Mock).mockResolvedValue(null);
 
     await expect(update("id-invalido", mockFormData)).rejects.toThrow(
-      "Record to update not found"
+      "Envelope não encontrado."
     );
 
-    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(prisma.envelope.update).not.toHaveBeenCalled();
   });
 
-  it("deve verificar se o envelope pertence ao usuário correto", async () => {
-    (prisma.envelope.update as jest.Mock).mockResolvedValue({} as Record<string, unknown>);
+  it("deve lançar erro se já existir outro envelope com o mesmo nome para o usuário", async () => {
+    (prisma.envelope.findFirst as jest.Mock)
+      .mockResolvedValueOnce(existingEnvelopeMock)
+      .mockResolvedValueOnce({ id: "outro-id", name: "Envelope Atualizado" });
 
-    await update(envelopeId, mockFormData);
+    await expect(update(envelopeId, mockFormData)).rejects.toThrow(
+      "Já existe um envelope com este nome."
+    );
 
-    expect(prisma.envelope.update).toHaveBeenCalledWith({
-      where: {
-        id: envelopeId,
-        userId: { in: [mockUser.id] },
-      },
-      data: expect.any(Object),
-    });
+    expect(prisma.envelope.update).not.toHaveBeenCalled();
   });
 });

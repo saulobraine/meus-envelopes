@@ -39,6 +39,16 @@ describe("get - Envelope", () => {
       where: {
         OR: [{ userId: "user-123" }, { isGlobal: true }],
       },
+      include: {
+        baseEnvelope: {
+          select: {
+            id: true,
+            name: true,
+            value: true,
+            type: true,
+          },
+        },
+      },
       orderBy: { name: "asc" },
     });
 

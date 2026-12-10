@@ -39,13 +39,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { TrendUp, Users, Buildings } from "phosphor-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { TransactionDialog } from "@/components/transactions/TransactionDialog";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 const menuItems = [
   { icon: ChartBar, label: "Visão Geral", path: "/dashboard" },
@@ -62,6 +61,17 @@ const menuItems = [
 
 const UserDropdown = () => {
   const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
+  const { user, signOut } = useAuth();
+
+  const displayName = user?.name || user?.email?.split("@")[0] || "Usuário";
+  const displayEmail = user?.email || "";
+  const initials =
+    displayName
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .substring(0, 2)
+      .toUpperCase() || "U";
 
   const sharedAccounts = [
     { id: "1", name: "Empresa ABC Ltda", role: "Administrador", active: false },
@@ -89,7 +99,7 @@ const UserDropdown = () => {
             {sharedAccounts.map((account) => (
               <div
                 key={account.id}
-                className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                className={`p-3 rounded-xl border cursor-pointer transition-colors ${
                   account.active
                     ? "bg-primary/10 border-primary"
                     : "hover:bg-muted"
@@ -121,24 +131,26 @@ const UserDropdown = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src="" alt="@usuario" />
-            <AvatarFallback>JS</AvatarFallback>
+            <AvatarImage src="" alt={`@${displayName}`} />
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <div className="flex items-center justify-start gap-2 p-2">
           <div className="flex flex-col space-y-1 leading-none">
-            <p className="font-medium">João Silva</p>
+            <p className="font-medium">{displayName}</p>
             <p className="w-[200px] truncate text-sm text-muted-foreground">
-              joao@exemplo.com
+              {displayEmail}
             </p>
           </div>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <GearSix className="mr-2 h-4 w-4" />
-          <span>Configurações do perfil</span>
+        <DropdownMenuItem asChild>
+          <Link href="/configuracoes">
+            <GearSix className="mr-2 h-4 w-4" />
+            <span>Configurações do perfil</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setShowAccountSwitcher(true)}>
           <ArrowsLeftRight className="mr-2 h-4 w-4" />
@@ -155,7 +167,10 @@ const UserDropdown = () => {
           <span>Integrações</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-destructive focus:text-destructive cursor-pointer"
+          onClick={() => signOut()}
+        >
           <SignOut className="mr-2 h-4 w-4" />
           <span>Sair</span>
         </DropdownMenuItem>
@@ -164,101 +179,9 @@ const UserDropdown = () => {
   );
 };
 
-const SharedAccountSidebar = () => {
-  const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
-  const [hasSharedAccount] = useState(true); // Simula conta compartilhada ativa
-
-  const sharedAccountInfo = {
-    name: "Startup XYZ",
-    role: "Colaborador",
-    members: 8,
-    plan: "Pro",
-  };
-
-  const sharedMenuItems = [
-    { name: "Visão Geral", path: "/shared/overview", icon: TrendUp },
-    { name: "Membros", path: "/shared/members", icon: Users },
-    { name: "Configurações", path: "/shared/settings", icon: GearSix },
-  ];
-
-  if (!hasSharedAccount) return null;
-
-  return (
-    <div className="border-t border-border/40 bg-muted/20">
-      <div className="p-4">
-        {!isCollapsed ? (
-          <TooltipProvider>
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Buildings className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Conta Compartilhada</span>
-              </div>
-
-              <Card className="p-3 bg-background/60">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <p className="font-medium text-sm">
-                      {sharedAccountInfo.name}
-                    </p>
-                    <Badge variant="secondary" className="text-xs">
-                      {sharedAccountInfo.plan}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {sharedAccountInfo.role}
-                  </p>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="h-3 w-3" />
-                    {sharedAccountInfo.members} membros
-                  </div>
-                </div>
-              </Card>
-
-              <Separator />
-
-              <div className="space-y-1">
-                {sharedMenuItems.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.path}
-                    className="w-full justify-start text-sm"
-                  >
-                    <item.icon className="h-4 w-4 mr-2" />
-                    {item.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </TooltipProvider>
-        ) : (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="sm" className="w-full p-2">
-                  <Buildings className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <div className="space-y-1">
-                  <p className="font-medium">Conta Compartilhada</p>
-                  <p className="text-xs text-muted-foreground">
-                    {sharedAccountInfo.name}
-                  </p>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
-      </div>
-    </div>
-  );
-};
-
 const AppSidebar = () => {
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
-
   const pathname = usePathname();
 
   const isActive = (path: string) => pathname === path;
@@ -267,37 +190,35 @@ const AppSidebar = () => {
     <TooltipProvider>
       <Sidebar
         collapsible="icon"
-        className={`${isCollapsed ? "w-14" : "w-60"} flex flex-col`}
+        className={`${isCollapsed ? "w-14" : "w-72"} flex flex-col`}
       >
         <SidebarHeader className={isCollapsed ? "p-2" : "p-4"}>
           <div className="flex items-center justify-between">
             {!isCollapsed && (
-              <h2 className="text-lg font-semibold">Meus Envelopes</h2>
+              <h2 className="text-lg font-semibold whitespace-nowrap">Meus Envelopes</h2>
             )}
             <ThemeToggle />
           </div>
         </SidebarHeader>
 
         <SidebarContent className="flex-1">
-          <nav className="space-y-2 px-3">
+          <nav className="space-y-1.5 px-3">
             {menuItems.map((item) => {
               const active = isActive(item.path);
               const buttonContent = (
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`flex w-full items-center py-3 text-sm font-medium rounded-lg transition-colors ${
-                    isCollapsed ? "justify-center px-2" : "px-4"
+                  className={`flex flex-row items-center py-2.5 text-sm font-medium rounded-xl transition-colors whitespace-nowrap ${
+                    isCollapsed ? "justify-center px-2" : "px-3.5 gap-3"
                   } ${
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-secondary/10"
+                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                      : "hover:bg-secondary/10 text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <item.icon
-                    className={`h-5 w-5 ${isCollapsed ? "mr-0" : "mr-3"}`}
-                  />
-                  {!isCollapsed && <span>{item.label}</span>}
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  {!isCollapsed && <span className="whitespace-nowrap">{item.label}</span>}
                 </Link>
               );
 
@@ -316,8 +237,6 @@ const AppSidebar = () => {
             })}
           </nav>
         </SidebarContent>
-
-        <SharedAccountSidebar />
       </Sidebar>
     </TooltipProvider>
   );
@@ -352,8 +271,8 @@ export const DashboardLayout = ({
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
-              <div className="text-sm text-muted-foreground">
-                💡 Dica: Use <kbd className="px-2 py-1 text-xs bg-muted rounded border">Ctrl + E</kbd> para nova transação
+              <div className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:flex">
+                💡 Dica: Use <kbd className="rounded-md border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium text-foreground">Ctrl + E</kbd> para nova transação
               </div>
             </div>
             <UserDropdown />
@@ -361,7 +280,7 @@ export const DashboardLayout = ({
           {children}
         </main>
         <FloatingMenu />
-        
+
         {/* Diálogo de nova transação global */}
         <TransactionDialog
           open={isTransactionDialogOpen}

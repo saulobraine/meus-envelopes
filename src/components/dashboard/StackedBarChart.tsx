@@ -114,7 +114,7 @@ export const StackedBarChart = ({
                   const displayValue = formatChartValue(data.originalValue);
 
                   return (
-                    <div className="rounded-lg border bg-background p-3 shadow-sm">
+                    <div className="rounded-2xl border bg-background p-3 shadow-sm">
                       <div className="grid gap-2">
                         <div className="font-medium text-sm">
                           {data.envelope}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Calendar, Repeat, CurrencyDollar } from "phosphor-react";
+import { Plus, Calendar, Repeat, CurrencyDollar, PencilSimple, Play, Pause } from "phosphor-react";
 import { AddRecurringPaymentDialog } from "./AddRecurringPaymentDialog";
 import { EditRecurringPaymentDialog } from "./EditRecurringPaymentDialog";
 import { formatCurrency } from "@/lib/currency";
@@ -158,7 +158,7 @@ export function RecurringPaymentsManager() {
             {payments.map((payment) => (
               <div
                 key={payment.id}
-                className={`flex items-center justify-between p-4 border rounded-lg transition-all ${
+                className={`flex items-center justify-between p-4 border rounded-2xl transition-all ${
                   payment.isActive
                     ? "hover:bg-muted/50 border-border"
                     : "opacity-60 border-dashed"
@@ -192,20 +192,32 @@ export function RecurringPaymentsManager() {
                     {formatDate(payment.nextPayment)}
                   </div>
                 </div>
-                <div className="ml-4 flex gap-2">
+                <div className="ml-4 flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setEditingPayment(payment)}
+                    title="Editar pagamento"
                   >
-                    {/* <PencilSimple className="h-4 w-4" /> */}
+                    <PencilSimple className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => togglePayment(payment.id)}
+                    className={payment.isActive ? "" : "text-green-600 dark:text-green-400"}
                   >
-                    {payment.isActive ? "Pausar" : "Ativar"}
+                    {payment.isActive ? (
+                      <>
+                        <Pause className="h-4 w-4 mr-1.5" />
+                        Pausar
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 mr-1.5" />
+                        Ativar
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>

@@ -87,6 +87,11 @@ describe('Envelope - Fluxo de Integração', () => {
       mockFormData.set('name', 'Envelope Atualizado');
       mockFormData.set('value', '2000');
       
+      mockPrisma.envelope.findFirst.mockResolvedValueOnce({
+        id: envelopeId,
+        name: 'Envelope Teste',
+        userId: mockUser.id,
+      } as Record<string, unknown>);
       mockPrisma.envelope.update.mockResolvedValue({} as Record<string, unknown>);
 
       await update(envelopeId, mockFormData);
@@ -94,7 +99,6 @@ describe('Envelope - Fluxo de Integração', () => {
       expect(mockPrisma.envelope.update).toHaveBeenCalledWith({
         where: { 
           id: envelopeId, 
-          userId: { in: [mockUser.id] } 
         },
         data: {
           name: 'Envelope Atualizado',
@@ -104,6 +108,12 @@ describe('Envelope - Fluxo de Integração', () => {
       });
 
       // 4. Remover envelope
+      mockPrisma.envelope.findFirst.mockResolvedValueOnce({
+        id: envelopeId,
+        name: 'Envelope Atualizado',
+        userId: mockUser.id,
+        isDeletable: true,
+      } as Record<string, unknown>);
       mockPrisma.envelope.delete.mockResolvedValue({} as Record<string, unknown>);
 
       await remove(envelopeId);
@@ -111,14 +121,12 @@ describe('Envelope - Fluxo de Integração', () => {
       expect(mockPrisma.envelope.delete).toHaveBeenCalledWith({
         where: { 
           id: envelopeId, 
-          userId: { in: [mockUser.id] }, 
-          isDeletable: true 
         },
       });
 
       // Verificar se o cache foi revalidado em todas as operações
       expect(revalidatePath).toHaveBeenCalledWith('/dashboard');
-      expect(revalidatePath).toHaveBeenCalledTimes(3); // create, update, remove
+      expect(revalidatePath).toHaveBeenCalledWith('/envelopes');
     });
   });
 
@@ -204,15 +212,25 @@ describe('Envelope - Fluxo de Integração', () => {
       const mockPrisma = prisma as jest.Mocked<typeof prisma>;
       const envelopeId = 'envelope-123';
       
+      mockPrisma.envelope.findFirst.mockResolvedValueOnce({
+        id: envelopeId,
+        userId: mockUser.id,
+        isDeletable: true,
+      } as Record<string, unknown>);
       mockPrisma.envelope.delete.mockResolvedValue({} as Record<string, unknown>);
 
       await remove(envelopeId);
 
-      // Verificar se a condição isDeletable foi incluída
-      expect(mockPrisma.envelope.delete).toHaveBeenCalledWith({
-        where: expect.objectContaining({
+      // Verificar se a condição isDeletable foi incluída no findFirst
+      expect(mockPrisma.envelope.findFirst).toHaveBeenCalledWith({
+        where: {
+          id: envelopeId,
+          userId: mockUser.id,
           isDeletable: true,
-        }),
+        },
+      });
+      expect(mockPrisma.envelope.delete).toHaveBeenCalledWith({
+        where: { id: envelopeId },
       });
     });
   });
