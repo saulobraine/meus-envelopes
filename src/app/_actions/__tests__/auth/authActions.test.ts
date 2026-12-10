@@ -1,6 +1,6 @@
-import { registerWithPassword, loginWithPassword, logoutAction } from "@/app/_actions/auth";
+import { registerWithPassword, loginWithPassword, logoutAction, getCurrentUser } from "@/app/_actions/auth";
 import { prisma } from "@/lib/prisma";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, getSessionUser } from "@/lib/auth";
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -140,6 +140,27 @@ describe("Auth Server Actions", () => {
   describe("logoutAction", () => {
     it("deve deslogar sem erros", async () => {
       await expect(logoutAction()).resolves.toBeUndefined();
+    });
+  });
+
+  describe("getCurrentUser", () => {
+    it("retorna id/email/name da sessao ativa (sem exp)", async () => {
+      (getSessionUser as jest.Mock).mockResolvedValueOnce({
+        id: "user-123",
+        email: "usuario@exemplo.com",
+        name: "Usuário Teste",
+        exp: 9999999999,
+      });
+      await expect(getCurrentUser()).resolves.toEqual({
+        id: "user-123",
+        email: "usuario@exemplo.com",
+        name: "Usuário Teste",
+      });
+    });
+
+    it("retorna null sem sessao ativa", async () => {
+      (getSessionUser as jest.Mock).mockResolvedValueOnce(null);
+      await expect(getCurrentUser()).resolves.toBeNull();
     });
   });
 });
