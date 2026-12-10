@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeSlash, UserPlus } from "phosphor-react";
@@ -24,6 +25,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onNavigateToSignUp }: LoginFormProps) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,7 +48,7 @@ export function LoginForm({ onNavigateToSignUp }: LoginFormProps) {
       }
 
       toast.success("Login realizado com sucesso!");
-      window.location.href = "/dashboard";
+      router.push("/dashboard");
     } catch {
       toast.error("Ocorreu um erro inesperado. Tente novamente.");
     } finally {

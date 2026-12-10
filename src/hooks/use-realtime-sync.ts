@@ -23,7 +23,10 @@ export function useRealtimeSync(
   } = options;
 
   const fetchRef = useRef(fetchFn);
-  fetchRef.current = fetchFn;
+
+  useEffect(() => {
+    fetchRef.current = fetchFn;
+  }, [fetchFn]);
 
   const handleRefresh = useCallback(() => {
     fetchRef.current();

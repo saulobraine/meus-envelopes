@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeSlash, SignIn } from "phosphor-react";
@@ -24,6 +25,7 @@ interface SignUpFormProps {
 }
 
 export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +57,7 @@ export function SignUpForm({ onSuccess, onNavigateToLogin }: SignUpFormProps) {
         onSuccess();
       }
 
-      window.location.href = "/dashboard";
+      router.push("/dashboard");
     } catch {
       toast.error("Ocorreu um erro inesperado ao criar a conta.");
     } finally {
